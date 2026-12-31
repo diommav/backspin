@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backspin</title>
+<meta name="description" content="Hear a clip, drop the record in the right spot in your crate. A music party game with half Greek, half international songs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4552f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--hot:#f4552f;--ink:#241023;--cream:#fff3dc;--mint:#9fe3c5;--blue:#2438d6;--plum:#3d1c3b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--hot);color:var(--ink);font:16px/1.45 Commissioner,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,.big{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-weight:800;background:var(--cream)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--ink);color:var(--cream);width:100%;font-size:18px;min-height:56px}
+[hidden]{display:none!important}
+main{max-width:560px;margin:auto;min-height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* setup */
+#setup{padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.hero{position:relative;height:290px;margin:0 -18px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:absolute;left:18px;bottom:4px;font-size:58px}
+#setup>p{margin:4px 0 18px;font-weight:600}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,.lab{font-weight:800;margin-bottom:8px;padding:0;display:block}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0000001f;border-radius:16px;padding:4px}
+.seg button{background:none;padding:8px 6px;min-height:44px;border-radius:12px}
+.seg button[aria-pressed=true]{background:var(--cream)}
+#names{display:grid;gap:8px;margin-top:10px}
+#names div{display:flex;gap:8px}
+#names input,textarea{flex:1;width:100%;border:0;border-radius:12px;background:var(--cream);padding:11px 14px;min-height:48px}
+#names button{padding:0;width:48px;flex:none}
+#add{background:none;border:2px dashed var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:2px 0 0;display:block}
+#nout{font-weight:600;margin:0}
+details{background:#0000001a;border-radius:16px;margin-top:12px;padding:0 16px}
+summary{font-weight:800;padding:14px 0;cursor:pointer}
+details ol{margin:0;padding:0 0 14px 20px}details li{margin-bottom:6px}
+details p{margin:0 0 10px}
+#mine{min-height:92px;resize:vertical;margin-bottom:10px;display:block}
+#mineSave{background:var(--ink);color:var(--cream)}
+#mineOut{padding:10px 0 14px;font-weight:600}
+
+/* game */
+#game{display:flex;flex-direction:column;min-height:100dvh;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 8px}
+.top .who{font:800 24px/1.2 Commissioner,system-ui,sans-serif;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.stat{font-weight:800;white-space:nowrap}
+#quit{background:none;padding:0;width:44px;min-height:44px;font-size:24px;line-height:1}
+.deck{position:relative;background:var(--plum);color:var(--cream);margin:0 12px;border-radius:26px;padding:14px;flex:1;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 -10px 0 #0003}
+.plat{position:relative;width:min(74vw,290px,42dvh);aspect-ratio:1}
+.plat svg{position:absolute;inset:0;width:100%;height:100%}
+.plat .disc{transform-origin:50% 50%}
+.spin .disc{animation:s 1.8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.arm{transform-origin:185px 26px;transition:transform .5s;transform:rotate(-16deg)}
+.spin .arm{transform:none}
+.peep{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px;border-radius:50%;overflow:hidden;background:#1f1f1f}
+.peep iframe{border:0;position:absolute;width:500px;height:352px;left:0;top:0;transform-origin:0 0;transform:translate(-625px,-406px) scale(1.5);color-scheme:normal}
+.wide .peep{width:190px;height:100px;margin:-50px -95px;border-radius:16px}
+.wide .peep iframe{transform:translate(-310px,-254px)}
+.open .plat{width:100%;aspect-ratio:auto;height:152px}.open .plat svg{display:none}
+.open .peep{inset:0;width:100%;height:152px;margin:0;border-radius:14px}
+.open .peep iframe{width:100%;height:152px;transform:none}
+#say{margin:0;text-align:center;font-weight:600;max-width:32ch;text-wrap:balance}
+.link{background:none;color:var(--mint);min-height:44px;padding:4px 10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.res{text-align:center}.res .big{font-size:78px}.res b{display:block;font-size:20px;line-height:1.2}
+.res .tag{display:inline-block;background:var(--mint);color:var(--ink);font-weight:800;border-radius:99px;padding:5px 14px}
+.res .tag.no{background:var(--hot)}
+.crate{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none}
+.crate::before,.crate::after{content:"";margin:auto}
+.slv{flex:none;width:98px;height:116px;border-radius:8px;overflow:hidden;background:var(--cream);box-shadow:0 5px 0 #0003;display:flex;flex-direction:column}
+.slv i{height:62px;flex:none;display:grid;place-items:center;font:400 26px Shrikhand,Georgia,serif}
+.slv i span{background:var(--cream);border-radius:8px;padding:0 7px;line-height:1.25}
+.slv p{margin:5px 7px 0;font-size:13px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slv.new{outline:4px solid var(--mint)}
+.gap{flex:none;width:44px;height:116px;border:2px dashed var(--ink);background:#0000;border-radius:10px;padding:0;font-size:24px}
+.gap[aria-pressed=true]{width:98px;border-style:solid;background:var(--ink);color:var(--mint);font:400 44px Shrikhand,Georgia,serif}
+.gap.x{opacity:.45;border-style:dotted}
+.bar{padding:0 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{padding:8px 6px}
+.mint{background:var(--mint)}
+@media (max-height:700px){.top{padding:6px 16px 4px}.deck{min-height:0;padding:10px;gap:4px;border-radius:20px}.plat{width:min(60vw,33dvh)}.res .big{font-size:52px}.res b{font-size:18px}.slv,.gap{height:98px}.slv i{height:48px;font-size:23px}.slv p{-webkit-line-clamp:2}.crate{padding:10px 16px}.bar{gap:6px}.go{min-height:50px}#widen{min-height:36px}}
+#over{padding:40px 18px}#over h1{font:800 42px/1.1 Commissioner,system-ui,sans-serif;margin-bottom:18px;overflow-wrap:anywhere}
+#over ol{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+#over li{display:flex;justify-content:space-between;background:var(--cream);border-radius:14px;padding:14px 16px;font-weight:800}
+#over li:first-child{background:var(--mint)}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+  <div class="hero">
+    <svg viewBox="0 0 390 290" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <rect width="390" height="290" fill="#f4552f"/><circle cx="306" cy="60" r="172" fill="#ff7a4d"/>
+      <g transform="translate(0 -26)"><circle cx="306" cy="88" r="140" fill="#241023"/><g fill="none" stroke="#5a3557" stroke-width="2"><circle cx="306" cy="88" r="124"/><circle cx="306" cy="88" r="108"/><circle cx="306" cy="88" r="92"/><circle cx="306" cy="88" r="76"/></g>
+      <path d="M306 88 190 20a134 134 0 0 1 44-44z" fill="#fff3dc" opacity=".13"/>
+      <circle cx="306" cy="88" r="52" fill="#9fe3c5"/><path d="M306 36a52 52 0 0 1 0 104z" fill="#2438d6"/><circle cx="306" cy="88" r="8" fill="#f4552f"/></g>
+      <path d="M40 40c30-34 92-34 118 4" fill="none" stroke="#241023" stroke-width="9" stroke-linecap="round"/><path d="m30 66 2-36 30 18z" fill="#241023"/>
+    </svg>
+    <h1>Backspin</h1>
+  </div>
+  <p>Hear a clip. Drop the record in the right spot in your crate.</p>
+  <fieldset><legend>Players</legend>
+    <div class="seg" id="mode"><button data-v="solo">Solo</button><button data-v="party">Party</button></div>
+    <div id="names"></div>
+  </fieldset>
+  <fieldset><legend>Difficulty</legend>
+    <div class="seg" id="lvl"><button data-v="60">Easy</button><button data-v="140">Medium</button><button data-v="all">Hard</button></div>
+    <input type="range" id="n" min="40" step="10" aria-label="Number of songs in play">
+    <p id="nout"></p>
+  </fieldset>
+  <fieldset><legend>Songs</legend>
+    <div class="seg" id="mix"><button data-v="g">Greek</button><button data-v="b">50/50</button><button data-v="i">International</button></div>
+  </fieldset>
+  <fieldset id="tset"><legend>Records to win</legend>
+    <div class="seg" id="target"><button data-v="5">5</button><button data-v="8">8</button><button data-v="10">10</button></div>
+  </fieldset>
+  <button class="go" id="start">Start playing</button>
+  <button id="resume" style="width:100%;margin-top:8px" hidden>Continue last game</button>
+  <details><summary>How to play</summary><ol>
+    <li>Tap play on the record. You get a 30-second Spotify clip.</li>
+    <li>Tap the gap in your crate where the song's year fits, then drop it.</li>
+    <li>Right spot: you keep the record. Wrong: it's gone, unless you pay 1 spin to backspin and try once more.</li>
+    <li>Say the title and artist out loud before the reveal and earn 1 spin.</li>
+    <li>Solo: three misses and it's over. Party: first to fill the crate wins, once the round is finished.</li>
+    <li>Years are when the song first came out, not the remaster.</li></ol></details>
+  <details><summary>Add your own songs</summary>
+    <p>One per line: Spotify song link, then the year. They stay on this phone.</p>
+    <textarea id="mine" placeholder="https://open.spotify.com/track/… 1998" aria-label="Your songs"></textarea>
+    <button id="mineSave">Save songs</button><p id="mineOut" role="status"></p></details>
+</section>
+
+<section id="game" hidden>
+  <div class="top"><div class="who big" id="who"></div><span class="stat" id="stat"></span><button id="quit" aria-label="Back to menu">×</button></div>
+  <div class="deck" id="deck">
+    <div class="res" id="res" hidden></div>
+    <div class="plat">
+      <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="109" fill="#1a0a19"/>
+        <g class="disc"><circle cx="110" cy="110" r="102" fill="#241023"/><g fill="none" stroke="#5a3557"><circle cx="110" cy="110" r="95"/><circle cx="110" cy="110" r="86"/><circle cx="110" cy="110" r="77"/><circle cx="110" cy="110" r="68"/><circle cx="110" cy="110" r="59"/></g>
+        <path d="M110 110 38 38a102 102 0 0 1 34-23zM110 110l72 72a102 102 0 0 1-34 23z" fill="#fff3dc" opacity=".12"/><circle cx="110" cy="110" r="49" fill="#f4552f"/><path d="M110 61a49 49 0 0 1 0 98z" fill="#9fe3c5"/></g>
+        <g class="arm"><path d="M185 26 190 120 166 164" fill="none" stroke="#fff3dc" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="m172 158-14 20-9-6 13-20z" fill="#2438d6"/><circle cx="185" cy="26" r="15" fill="#fff3dc"/><circle cx="185" cy="26" r="6" fill="#f4552f"/></g></svg>
+      <div class="peep"><iframe id="sp" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+    </div>
+    <p id="say" role="status"></p>
+    <button class="link" id="widen">Can't see a play button?</button>
+  </div>
+  <div class="crate" id="crate"></div>
+  <div class="bar" id="bar"></div>
+</section>
+<section id="over" hidden></section>
+</main>
+<script src="songs.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const ALL=window.SONGS.map(([id,y,t,a,g])=>({id,y,t,a,g}));
+const cap=()=>O.mix==='b'?ALL.length:ALL.filter(s=>s.g===O.mix).length;
+let mine=load('backspin.mine',[]);
+let O=Object.assign({mode:'solo',names:['',''],n:140,mix:'b',target:8},load('backspin.opts',{}));
+
+let G=load('backspin.game',null),slot=null;
+const byId=id=>ALL.find(s=>s.id===id)||mine.find(s=>s.id===id);
+
+/* setup */
+function seg(id,val,on){for(const b of $(id).children){b.setAttribute('aria-pressed',b.dataset.v===String(val));b.onclick=()=>on(b.dataset.v)}}
+function setup(){
+  const MAX=cap();$('n').max=Math.ceil(MAX/10)*10;$('n').value=Math.min(O.n,MAX);
+  seg('mode',O.mode,v=>{O.mode=v;setup()});
+  seg('mix',O.mix,v=>{O.mix=v;setup()});
+  seg('target',O.target,v=>{O.target=+v;setup()});
+  seg('lvl',O.n>=MAX?'all':O.n,v=>{O.n=v==='all'?9999:+v;setup()});
+  $('nout').textContent=O.n>=MAX?`All ${MAX} songs, deep cuts included`:`Only the ${O.n} most popular songs`;
+  $('tset').hidden=O.mode==='solo';
+  const p=O.mode==='party';$('names').hidden=!p;
+  $('names').innerHTML=O.names.map((n,i)=>`<div><input id="p${i}" maxlength="16" value="${esc(n)}" placeholder="Player ${i+1}" aria-label="Player ${i+1} name">${O.names.length>2?`<button data-x="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')+(O.names.length<8?'<button id="add">Add player</button>':'');
+  O.names.forEach((_,i)=>$('p'+i).oninput=e=>{O.names[i]=e.target.value;save('backspin.opts',O)});
+  for(const b of $('names').querySelectorAll('[data-x]'))b.onclick=()=>{O.names.splice(+b.dataset.x,1);setup()};
+  if($('add'))$('add').onclick=()=>{O.names.push('');setup();$('p'+(O.names.length-1)).focus()};
+  $('resume').hidden=!G;save('backspin.opts',O);
+}
+$('n').oninput=e=>{const v=+e.target.value;O.n=v>=cap()?9999:v;setup();$('n').value=v};
+$('mine').value=mine.map(s=>`https://open.spotify.com/track/${s.id} ${s.y}`).join('\n');
+$('mineOut').textContent=mine.length?`${mine.length} saved`:'';
+$('mineSave').onclick=async()=>{
+  const out=[],bad=[];
+  for(const l of $('mine').value.split('\n').filter(x=>x.trim())){
+    const id=l.match(/track[/:]([A-Za-z0-9]{22})/)?.[1],y=l.replace(/\S*track[/:]\S+/,' ').match(/\b(19|20)\d\d\b/)?.[0];
+    if(id&&y)out.push({id,y:+y,t:'Your song',a:'',g:'m'});else bad.push(l.trim().slice(0,30));
+  }
+  $('mineOut').textContent='Saving…';
+  await Promise.all(out.map(async s=>{try{const r=await fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+s.id);s.t=(await r.json()).title||s.t}catch{}}));
+  mine=out;save('backspin.mine',mine);
+  $('mineOut').textContent=`${out.length} saved.`+(bad.length?` Needs a song link and a year: ${bad.join(', ')}`:'');
+};
+
+/* deck of songs */
+const pool=g=>g==='m'?mine:ALL.filter(s=>s.g===g).slice(0,G.mix==='b'?Math.ceil(G.n/2):G.n);
+function draw(){
+  if(!G.bag.length){G.bag=G.mix==='b'?(Math.random()<.5?['g','i']:['i','g']):[G.mix,G.mix];if(mine.length&&Math.random()<.4)G.bag.push('m')}
+  const g=G.bag.pop(),held=new Set(G.ps.flatMap(p=>p.rec));
+  let c=pool(g).filter(s=>!G.used.includes(s.id)&&!held.has(s.id));
+  if(!c.length){const ids=new Set(pool(g).map(s=>s.id));G.used=G.used.filter(i=>!ids.has(i));c=pool(g).filter(s=>!held.has(s.id));if(!c.length)c=pool(g)}
+  const s=c[Math.random()*c.length|0];G.used.push(s.id);save('backspin.used',G.used.slice(-300));return s.id;
+}
+function start(){
+  G={mode:O.mode,n:O.n,mix:O.mix,target:O.target,turn:0,used:load('backspin.used',[]),bag:[],ps:(O.mode==='solo'?['Solo']:O.names.map((n,i)=>n.trim()||`Player ${i+1}`)).map(n=>({n,rec:[],spins:2,miss:0}))};
+  for(const p of G.ps)p.rec.push(draw());
+  next();
+}
+function next(){slot=null;G.cur=draw();G.phase='guess';G.bad=null;G.named=false;G.ok=null;play();show('game');render()}
+let onSong=null;
+function play(){
+  if(onSong===G.cur)return;onSong=G.cur;$('deck').classList.remove('spin');
+  const u=`https://open.spotify.com/embed/track/${G.cur}?utm_source=generator&theme=0`;
+  try{$('sp').contentWindow.location.replace(u)}catch{$('sp').src=u}
+}
+/* a tap on Spotify's own button moves focus into its frame: use that to start and stop the platter */
+addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===$('sp')&&G&&G.phase!=='reveal'){$('deck').classList.toggle('spin');$('sp').blur();window.focus()}},0));
+
+const fits=(r,k,y)=>(k===0||r[k-1].y<=y)&&(k===r.length||y<=r[k].y);
+const where=(r,k)=>k===0?`before ${r[0].y}`:k===r.length?`after ${r[k-1].y}`:r[k-1].y===r[k].y?`in ${r[k].y}`:`between ${r[k-1].y} and ${r[k].y}`;
+const art=['#2438d6','#9fe3c5','#f4552f','#3d1c3b','#ffb3a0','#7d8bff'];
+function cover(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=art[h%6],b=art[(h+1+(h>>>3)%5)%6];
+  return [`radial-gradient(circle at 20% 90%,${a} 45%,${b} 46%)`,`repeating-linear-gradient(45deg,${a} 0 11px,${b} 11px 22px)`,`linear-gradient(115deg,${a} 50%,${b} 51%)`,`repeating-radial-gradient(circle at 80% 0,${a} 0 10px,${b} 10px 20px)`,`conic-gradient(from 45deg at 50% 100%,${a} 90deg,${b} 0 180deg,${a} 0 270deg,${b} 0)`][(h>>>5)%5]}
+const sleeve=(s,n)=>`<div class="slv${n?' new':''}"><i style="background:${cover(s.id)}"><span>${s.y}</span></i><p>${esc(s.t)}</p></div>`;
+
+function render(){
+  const p=G.ps[G.turn],r=p.rec.map(byId).filter(Boolean),s=byId(G.cur),rev=G.phase==='reveal',solo=G.mode==='solo';
+  save('backspin.game',G);
+  $('who').textContent=solo?`${r.length} record${r.length>1?'s':''}`:p.n;
+  $('stat').textContent=(solo?`${3-p.miss} ${3-p.miss===1?'life':'lives'}`:`${r.length} of ${G.target}`)+` · ${p.spins} spin${p.spins===1?'':'s'}`;
+  $('deck').classList.toggle('open',rev);$('res').hidden=!rev;$('widen').hidden=rev;
+  if(rev){$('deck').classList.remove('spin','wide');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${G.ok?'You keep it':'Wrong spot'}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
+  $('say').textContent=rev?'':G.phase==='miss'?'Not there. Spin it back for another go?':G.bad!==null?'Second try. Pick a different gap.':'Tap play, then pick the gap where it fits.';
+  $('crate').innerHTML=r.map((x,k)=>(rev?'':gap(r,k))+sleeve(x,rev&&x.id===G.cur)).join('')+(rev?'':gap(r,r.length));
+  for(const b of $('crate').querySelectorAll('.gap'))b.onclick=()=>{slot=+b.dataset.k;render()};
+  const f=$('crate').querySelector('[aria-pressed=true],.new');if(f)f.scrollIntoView({inline:'center',block:'nearest'});
+  let h='';
+  if(G.phase==='guess')h=`<button class="go" id="drop" ${slot===null?'disabled':''}>${slot===null?'Pick a gap':'Drop it '+where(r,slot)}</button><button id="skip" ${p.spins?'':'disabled'}>Skip this song (1 spin)</button>`;
+  if(G.phase==='miss')h=`<div class="two"><button class="mint" id="back">Backspin (1 spin)</button><button id="give">Reveal it</button></div>`;
+  if(rev){const last=solo?p.miss>=3:G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target);
+    h=`<button class="mint" id="named" ${G.named||p.spins>=5?'disabled':''}>${G.named?'Spin added':p.spins>=5?'Spins are full (5)':'I named the song (+1 spin)'}</button><button class="go" id="nx">${last?'See the result':solo?'Next song':'Next: '+esc(G.ps[(G.turn+1)%G.ps.length].n)}</button>`}
+  $('bar').innerHTML=h;
+  const on=(i,f)=>{if($(i))$(i).onclick=f};
+  on('drop',()=>{if(fits(r,slot,s.y))end(true);else if(p.spins>0&&G.bad===null){G.phase='miss';G.bad=slot;slot=null;render()}else end(false)});
+  on('skip',()=>{p.spins--;next()});
+  on('back',()=>{p.spins--;G.phase='guess';render()});
+  on('give',()=>end(false));
+  on('named',()=>{G.named=true;p.spins++;render()});
+  on('nx',()=>{if(solo){if(p.miss>=3)return over()}else{if(G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target))return over();G.turn=(G.turn+1)%G.ps.length}next()});
+}
+const gap=(r,k)=>`<button class="gap${G.bad===k?' x':''}" data-k="${k}" aria-pressed="${slot===k}" aria-label="${where(r,k)}" ${G.bad===k||G.phase==='miss'?'disabled':''}>${slot===k?'?':'+'}</button>`;
+function end(ok){
+  const p=G.ps[G.turn];G.ok=ok;G.phase='reveal';
+  if(ok){p.rec.push(G.cur);p.rec.sort((a,b)=>byId(a).y-byId(b).y)}else p.miss++;
+  render();
+}
+function over(){
+  const ps=[...G.ps].sort((a,b)=>b.rec.length-a.rec.length),top=ps[0].rec.length,w=ps.filter(p=>p.rec.length===top),solo=G.mode==='solo';
+  let h;
+  if(solo){const best=load('backspin.best',0),nb=top>best;if(nb)save('backspin.best',top);h=`<h1>${top} record${top>1?'s':''}</h1><ol><li><span>${nb?'New best':'Your best'}</span><span>${Math.max(best,top)}</span></li></ol>`}
+  else h=`<h1>${esc(w.map(p=>p.n).join(' and '))} ${w.length>1?'win':'wins'}</h1><ol>${ps.map(p=>`<li><span>${esc(p.n)}</span><span>${p.rec.length}</span></li>`).join('')}</ol>`;
+  $('over').innerHTML=h+'<button class="go" id="again">Play again</button><button id="menu" style="width:100%;margin-top:8px">Change settings</button>';
+  G=null;save('backspin.game',null);stop();show('over');
+  $('again').onclick=start;$('menu').onclick=()=>{setup();show('setup')};
+}
+function stop(){onSong=null;try{$('sp').contentWindow.location.replace('about:blank')}catch{}}
+function show(id){for(const s of['setup','game','over'])$(s).hidden=s!==id;scrollTo(0,0)}
+$('start').onclick=start;
+$('resume').onclick=()=>{slot=null;play();show('game');render()};
+$('quit').onclick=()=>{stop();setup();show('setup')};
+$('widen').onclick=()=>$('deck').classList.toggle('wide');
+if(G&&(!G.ps||!byId(G.cur)||G.ps.some(p=>p.rec.some(i=>!byId(i)))))G=null;
+setup();
+}
+</script>
+</body>
+</html>
