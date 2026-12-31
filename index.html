@@ -37,10 +37,11 @@ legend,.lab{font-weight:800;margin-bottom:8px;padding:0;display:block}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0000001f;border-radius:16px;padding:4px}
 .seg button{background:none;padding:8px 6px;min-height:44px;border-radius:12px}
 .seg button[aria-pressed=true]{background:var(--cream)}
+#lang{position:absolute;left:18px;top:calc(12px + env(safe-area-inset-top));width:112px;background:var(--plum)}#lang button{color:var(--cream);min-width:0}#lang button[aria-pressed=true]{color:var(--ink)}
 #names{display:grid;gap:8px;margin-top:10px}
 #names div{display:flex;gap:8px}
 #names input,textarea{flex:1;width:100%;border:0;border-radius:12px;background:var(--cream);padding:11px 14px;min-height:48px}
-#names button{padding:0;width:48px;flex:none}
+#names div button{padding:0;width:48px;flex:none}
 #add{background:none;border:2px dashed var(--ink)}
 input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:2px 0 0;display:block}
 #nout{font-weight:600;margin:0}
@@ -103,38 +104,39 @@ details p{margin:0 0 10px}
       <g transform="translate(0 -26)"><circle cx="306" cy="88" r="140" fill="#241023"/><g fill="none" stroke="#5a3557" stroke-width="2"><circle cx="306" cy="88" r="124"/><circle cx="306" cy="88" r="108"/><circle cx="306" cy="88" r="92"/><circle cx="306" cy="88" r="76"/></g>
       <path d="M306 88 190 20a134 134 0 0 1 44-44z" fill="#fff3dc" opacity=".13"/>
       <circle cx="306" cy="88" r="52" fill="#9fe3c5"/><path d="M306 36a52 52 0 0 1 0 104z" fill="#2438d6"/><circle cx="306" cy="88" r="8" fill="#f4552f"/></g>
-      <path d="M40 40c30-34 92-34 118 4" fill="none" stroke="#241023" stroke-width="9" stroke-linecap="round"/><path d="m30 66 2-36 30 18z" fill="#241023"/>
+      
     </svg>
     <h1>Backspin</h1>
+    <div class="seg" id="lang" role="group" aria-label="Language / Γλώσσα"><button data-v="en" lang="en" aria-label="English">EN</button><button data-v="el" lang="el" aria-label="Ελληνικά">ΕΛ</button></div>
   </div>
-  <p>Hear a clip. Drop the record in the right spot in your crate.</p>
-  <fieldset><legend>Players</legend>
-    <div class="seg" id="mode"><button data-v="solo">Solo</button><button data-v="party">Party</button></div>
+  <p data-i="tag">Hear a clip. Drop the record in the right spot in your crate.</p>
+  <fieldset><legend data-i="players">Players</legend>
+    <div class="seg" id="mode"><button data-v="solo" data-i="solo">Solo</button><button data-v="party" data-i="party">Party</button></div>
     <div id="names"></div>
   </fieldset>
-  <fieldset><legend>Difficulty</legend>
-    <div class="seg" id="lvl"><button data-v="60">Easy</button><button data-v="140">Medium</button><button data-v="all">Hard</button></div>
+  <fieldset><legend data-i="diff">Difficulty</legend>
+    <div class="seg" id="lvl"><button data-v="60" data-i="easy">Easy</button><button data-v="140" data-i="mid">Medium</button><button data-v="all" data-i="hard">Hard</button></div>
     <input type="range" id="n" min="40" step="10" aria-label="Number of songs in play">
     <p id="nout"></p>
   </fieldset>
-  <fieldset><legend>Songs</legend>
-    <div class="seg" id="mix"><button data-v="g">Greek</button><button data-v="b">50/50</button><button data-v="i">International</button></div>
+  <fieldset><legend data-i="songs">Songs</legend>
+    <div class="seg" id="mix"><button data-v="g" data-i="greek">Greek</button><button data-v="b">50/50</button><button data-v="i" data-i="intl">International</button></div>
   </fieldset>
-  <fieldset id="tset"><legend>Records to win</legend>
+  <fieldset id="tset"><legend data-i="goal">Records to win</legend>
     <div class="seg" id="target"><button data-v="5">5</button><button data-v="8">8</button><button data-v="10">10</button></div>
   </fieldset>
-  <button class="go" id="start">Start playing</button>
-  <button id="resume" style="width:100%;margin-top:8px" hidden>Continue last game</button>
-  <details><summary>How to play</summary><ol>
-    <li>Tap play on the record. You get a 30-second Spotify clip.</li>
-    <li>Tap the gap in your crate where the song's year fits, then drop it.</li>
-    <li>Right spot: you keep the record. Wrong spot: it's gone.</li>
-    <li>Solo: three misses and it's over. Party: first to fill the crate wins, once the round is finished.</li>
-    <li>Years are when the song first came out, not the remaster.</li></ol></details>
-  <details><summary>Add your own songs</summary>
-    <p>One per line: Spotify song link, then the year. They stay on this phone.</p>
+  <button class="go" id="start" data-i="start">Start playing</button>
+  <button id="resume" style="width:100%;margin-top:8px" data-i="resume" hidden>Continue last game</button>
+  <details><summary data-i="how">How to play</summary><ol>
+    <li data-i="h1">Tap play on the record. You get a 30-second Spotify clip.</li>
+    <li data-i="h2">Tap the gap in your crate where the song's year fits, then drop it.</li>
+    <li data-i="h3">Right spot: you keep the record. Wrong spot: it's gone.</li>
+    <li data-i="h4">Solo: three misses and it's over. Party: first to fill the crate wins, once the round is finished.</li>
+    <li data-i="h5">Years are when the song first came out, not the remaster.</li></ol></details>
+  <details><summary data-i="own">Add your own songs</summary>
+    <p data-i="ownp">One per line: Spotify song link, then the year. They stay on this phone.</p>
     <textarea id="mine" placeholder="https://open.spotify.com/track/… 1998" aria-label="Your songs"></textarea>
-    <button id="mineSave">Save songs</button><p id="mineOut" role="status"></p></details>
+    <button id="mineSave" data-i="save">Save songs</button><p id="mineOut" role="status"></p></details>
 </section>
 
 <section id="game" hidden>
@@ -149,8 +151,8 @@ details p{margin:0 0 10px}
       <div class="peep"><iframe id="sp" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
     </div>
     <p id="say" role="status"></p>
-    <button class="link" id="skip">Clip won't play? Skip it</button>
-    <div id="fix" class="two" hidden><button class="mint" id="again2">Reload player</button><a id="out" target="_blank" rel="noopener">Open in Spotify</a></div>
+    <button class="link" id="skip" data-i="skip">Clip won't play? Skip it</button>
+    <div id="fix" class="two" hidden><button class="mint" id="again2" data-i="reload">Reload player</button><a id="out" target="_blank" rel="noopener" data-i="open">Open in Spotify</a></div>
   </div>
   <div class="crate" id="crate"></div>
   <div class="bar" id="bar"></div>
@@ -159,7 +161,7 @@ details p{margin:0 0 10px}
 </main>
 <script src="songs.js?v=2"></script>
 <script>
-if(!window.SONGS){document.getElementById('setup').innerHTML='<h1 style="font-size:42px;padding:60px 0 12px">Backspin</h1><p>The song list didn\'t load. Check your connection, then try again.</p><button class="go" onclick="location.reload()">Try again</button>'}
+if(!window.SONGS){document.getElementById('setup').innerHTML='<h1 style="font-size:42px;padding:60px 0 12px">Backspin</h1><p>The song list didn\'t load. Check your connection, then try again.<br>Η λίστα τραγουδιών δεν φόρτωσε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</p><button class="go" onclick="location.reload()">Try again / Ξανά</button>'}
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -167,6 +169,25 @@ const ALL=window.SONGS.map(([id,y,t,a,g])=>({id,y,t,a,g}));
 const cap=()=>O.mix==='b'?ALL.length:ALL.filter(s=>s.g===O.mix).length;
 let mine=load('backspin.mine',[]);
 let O=Object.assign({mode:'solo',names:['',''],n:140,mix:'b',target:8},load('backspin.opts',{}));
+/* text: English and Greek */
+const T={
+en:{all:n=>`All ${n} songs, deep cuts included`,top:n=>`Only the ${n} most popular songs`,player:i=>`Player ${i}`,rm:i=>`Remove player ${i}`,add:'Add player',saved:n=>`${n} saved.`,bad:x=>` Needs a song link and a year: ${x}`,saving:'Saving…',yours:'Your song',
+ stuck:"Spotify's player isn't loading. An ad blocker or private DNS can cause this. Spotify's page shows the title.",loading:'Loading the clip…',tap:'Tap play, then pick the gap where it fits.',
+ before:y=>`before ${y}`,after:y=>`after ${y}`,same:y=>`in ${y}`,mid2:(a,b)=>`between ${a} and ${b}`,drop:w=>`Drop it ${w}`,pick:'Pick a gap',keep:'You keep it',wrong:'Wrong spot',
+ recs:n=>`${n} record${n===1?'':'s'}`,lives:n=>`${n} ${n===1?'life':'lives'}`,of:(a,b)=>`${a} of ${b}`,result:'See the result',nextSong:'Next song',nextP:n=>`Next: ${n}`,newBest:'New best',best:'Your best',
+ win:a=>`${a.join(' and ')} ${a.length>1?'win':'wins'}`,again:'Play again',menu:'Change settings',quit:'Back to menu',count:'Number of songs in play'},
+el:{tag:'Άκου ένα απόσπασμα. Βάλε τον δίσκο στη σωστή θέση στη δισκοθήκη σου.',players:'Παίκτες',solo:'Σόλο',party:'Παρέα',diff:'Δυσκολία',easy:'Εύκολο',mid:'Μέτριο',hard:'Δύσκολο',songs:'Τραγούδια',greek:'Ελληνικά',intl:'Ξένα',goal:'Δίσκοι για τη νίκη',start:'Ξεκίνα',resume:'Συνέχισε το τελευταίο παιχνίδι',
+ how:'Πώς παίζεται',h1:'Πάτα play στον δίσκο. Παίζει ένα απόσπασμα 30 δευτερολέπτων από το Spotify.',h2:'Πάτα το κενό στη δισκοθήκη σου όπου ταιριάζει η χρονιά και βάλε εκεί τον δίσκο.',h3:'Σωστή θέση: κρατάς τον δίσκο. Λάθος θέση: τον χάνεις.',h4:'Σόλο: στα τρία λάθη τελειώνει το παιχνίδι. Παρέα: μόλις κάποιο άτομο φτάσει τον στόχο, ολοκληρώνεται ο γύρος και κερδίζουν οι περισσότεροι δίσκοι.',h5:'Μετράει η χρονιά που πρωτοβγήκε το τραγούδι, όχι του remaster.',
+ own:'Πρόσθεσε δικά σου τραγούδια',ownp:'Ένα ανά γραμμή: το link του τραγουδιού από το Spotify και μετά η χρονιά. Μένουν μόνο σε αυτό το κινητό.',save:'Αποθήκευση',skip:'Δεν παίζει; Πάμε στο επόμενο',reload:'Φόρτωση ξανά',open:'Άνοιγμα στο Spotify',
+ all:n=>`Και τα ${n} τραγούδια, μαζί με τα πιο άγνωστα`,top:n=>`Μόνο τα ${n} πιο δημοφιλή τραγούδια`,player:i=>`Παίκτης ${i}`,rm:i=>`Αφαίρεση παίκτη ${i}`,add:'Προσθήκη παίκτη',saved:n=>n===1?'Αποθηκεύτηκε 1.':`Αποθηκεύτηκαν ${n}.`,bad:x=>` Χρειάζεται link τραγουδιού και χρονιά: ${x}`,saving:'Αποθήκευση…',yours:'Δικό σου τραγούδι',
+ stuck:'Το Spotify δεν φορτώνει. Μπορεί να φταίει κάποιο ad blocker ή το ιδιωτικό DNS. Η σελίδα του Spotify δείχνει τον τίτλο.',loading:'Φορτώνει το απόσπασμα…',tap:'Πάτα play και διάλεξε το κενό όπου ταιριάζει.',
+ before:y=>`πριν το ${y}`,after:y=>`μετά το ${y}`,same:y=>`στο ${y}`,mid2:(a,b)=>`μεταξύ ${a} και ${b}`,drop:w=>`Βάλ' τον ${w}`,pick:'Διάλεξε κενό',keep:'Τον κρατάς',wrong:'Λάθος θέση',
+ recs:n=>`${n} ${n===1?'δίσκος':'δίσκοι'}`,lives:n=>`${n} ${n===1?'ζωή':'ζωές'}`,of:(a,b)=>`${a} από ${b}`,result:'Δες το αποτέλεσμα',nextSong:'Επόμενο τραγούδι',nextP:n=>`Σειρά: ${n}`,newBest:'Νέο ρεκόρ',best:'Το ρεκόρ σου',
+ win:a=>(a.length>1?'Ισοπαλία: ':'Νίκη: ')+a.join(' και '),again:'Παίξε ξανά',menu:'Αλλαγή ρυθμίσεων',quit:'Πίσω στο μενού',count:'Πόσα τραγούδια παίζουν'}};
+for(const e of document.querySelectorAll('[data-i]'))T.en[e.dataset.i]=e.textContent;
+if(!T[O.lang])O.lang=(navigator.language||'').startsWith('el')?'el':'en';
+const L=(k,...a)=>{const v=T[O.lang][k];return typeof v==='function'?v(...a):v};
+function words(){document.documentElement.lang=O.lang;for(const e of document.querySelectorAll('[data-i]'))e.textContent=L(e.dataset.i);$('quit').setAttribute('aria-label',L('quit'));$('n').setAttribute('aria-label',L('count'));$('mine').setAttribute('aria-label',L('own'));$('mineOut').textContent=mine.length?L('saved',mine.length):''}
 
 let G=load('backspin.game',null),slot=null;
 const byId=id=>ALL.find(s=>s.id===id)||mine.find(s=>s.id===id);
@@ -175,14 +196,15 @@ const byId=id=>ALL.find(s=>s.id===id)||mine.find(s=>s.id===id);
 function seg(id,val,on){for(const b of $(id).children){b.setAttribute('aria-pressed',b.dataset.v===String(val));b.onclick=()=>on(b.dataset.v)}}
 function setup(){
   const MAX=cap();$('n').max=Math.ceil(MAX/10)*10;$('n').value=Math.min(O.n,MAX);
+  seg('lang',O.lang,v=>{O.lang=v;words();setup()});
   seg('mode',O.mode,v=>{O.mode=v;setup()});
   seg('mix',O.mix,v=>{O.mix=v;setup()});
   seg('target',O.target,v=>{O.target=+v;setup()});
   seg('lvl',O.n>=MAX?'all':O.n,v=>{O.n=v==='all'?9999:+v;setup()});
-  $('nout').textContent=O.n>=MAX?`All ${MAX} songs, deep cuts included`:`Only the ${O.n} most popular songs`;
+  $('nout').textContent=O.n>=MAX?L('all',MAX):L('top',O.n);
   $('tset').hidden=O.mode==='solo';
   const p=O.mode==='party';$('names').hidden=!p;
-  $('names').innerHTML=O.names.map((n,i)=>`<div><input id="p${i}" maxlength="16" value="${esc(n)}" placeholder="Player ${i+1}" aria-label="Player ${i+1} name">${O.names.length>2?`<button data-x="${i}" aria-label="Remove player ${i+1}">×</button>`:''}</div>`).join('')+(O.names.length<8?'<button id="add">Add player</button>':'');
+  $('names').innerHTML=O.names.map((n,i)=>`<div><input id="p${i}" maxlength="16" value="${esc(n)}" placeholder="${L('player',i+1)}" aria-label="${L('player',i+1)}">${O.names.length>2?`<button data-x="${i}" aria-label="${L('rm',i+1)}">×</button>`:''}</div>`).join('')+(O.names.length<8?`<button id="add">${L('add')}</button>`:'');
   O.names.forEach((_,i)=>$('p'+i).oninput=e=>{O.names[i]=e.target.value;save('backspin.opts',O)});
   for(const b of $('names').querySelectorAll('[data-x]'))b.onclick=()=>{O.names.splice(+b.dataset.x,1);setup()};
   if($('add'))$('add').onclick=()=>{O.names.push('');setup();$('p'+(O.names.length-1)).focus()};
@@ -190,17 +212,16 @@ function setup(){
 }
 $('n').oninput=e=>{const v=+e.target.value;O.n=v>=cap()?9999:v;setup();$('n').value=v};
 $('mine').value=mine.map(s=>`https://open.spotify.com/track/${s.id} ${s.y}`).join('\n');
-$('mineOut').textContent=mine.length?`${mine.length} saved`:'';
 $('mineSave').onclick=async()=>{
   const out=[],bad=[];
   for(const l of $('mine').value.split('\n').filter(x=>x.trim())){
     const id=l.match(/track[/:]([A-Za-z0-9]{22})/)?.[1],y=l.replace(/\S*track[/:]\S+/,' ').match(/\b(19|20)\d\d\b/)?.[0];
-    if(id&&y)out.push({id,y:+y,t:'Your song',a:'',g:'m'});else bad.push(l.trim().slice(0,30));
+    if(id&&y)out.push({id,y:+y,t:L('yours'),a:'',g:'m'});else bad.push(l.trim().slice(0,30));
   }
-  $('mineOut').textContent='Saving…';
+  $('mineOut').textContent=L('saving');
   await Promise.all(out.map(async s=>{try{const r=await fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+s.id);s.t=(await r.json()).title||s.t}catch{}}));
   mine=out;save('backspin.mine',mine);
-  $('mineOut').textContent=`${out.length} saved.`+(bad.length?` Needs a song link and a year: ${bad.join(', ')}`:'');
+  $('mineOut').textContent=L('saved',out.length)+(bad.length?L('bad',bad.join(', ')):'');
 };
 
 /* deck of songs */
@@ -213,7 +234,7 @@ function draw(){
   const s=c[Math.random()*c.length|0];G.used.push(s.id);save('backspin.used',G.used.slice(-300));return s.id;
 }
 function start(){
-  G={mode:O.mode,n:O.n,mix:O.mix,target:O.target,turn:0,used:load('backspin.used',[]),bag:[],ps:(O.mode==='solo'?['Solo']:O.names.map((n,i)=>n.trim()||`Player ${i+1}`)).map(n=>({n,rec:[],miss:0}))};
+  G={mode:O.mode,n:O.n,mix:O.mix,target:O.target,turn:0,used:load('backspin.used',[]),bag:[],ps:(O.mode==='solo'?['Solo']:O.names.map((n,i)=>n.trim()||L('player',i+1))).map(n=>({n,rec:[],miss:0}))};
   for(const p of G.ps)p.rec.push(draw());
   next();
 }
@@ -234,12 +255,12 @@ addEventListener('message',e=>{
 });
 function say(){
   if(!G)return;const rev=G.phase==='reveal';
-  $('say').textContent=rev?'':stuck?"Spotify's player isn't loading. An ad blocker or private DNS can cause this. Spotify's page shows the title.":!ready?'Loading the clip…':'Tap play, then pick the gap where it fits.';
+  $('say').textContent=rev?'':L(stuck?'stuck':!ready?'loading':'tap');
   $('fix').hidden=rev||!stuck;$('skip').hidden=rev;
 }
 
 const fits=(r,k,y)=>(k===0||r[k-1].y<=y)&&(k===r.length||y<=r[k].y);
-const where=(r,k)=>k===0?`before ${r[0].y}`:k===r.length?`after ${r[k-1].y}`:r[k-1].y===r[k].y?`in ${r[k].y}`:`between ${r[k-1].y} and ${r[k].y}`;
+const where=(r,k)=>k===0?L('before',r[0].y):k===r.length?L('after',r[k-1].y):r[k-1].y===r[k].y?L('same',r[k].y):L('mid2',r[k-1].y,r[k].y);
 const art=['#2438d6','#9fe3c5','#f4552f','#3d1c3b','#ffb3a0','#7d8bff'];
 function cover(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=art[h%6],b=art[(h+1+(h>>>3)%5)%6];
   return [`radial-gradient(circle at 20% 90%,${a} 45%,${b} 46%)`,`repeating-linear-gradient(45deg,${a} 0 11px,${b} 11px 22px)`,`linear-gradient(115deg,${a} 50%,${b} 51%)`,`repeating-radial-gradient(circle at 80% 0,${a} 0 10px,${b} 10px 20px)`,`conic-gradient(from 45deg at 50% 100%,${a} 90deg,${b} 0 180deg,${a} 0 270deg,${b} 0)`][(h>>>5)%5]}
@@ -248,16 +269,16 @@ const sleeve=(s,n)=>`<div class="slv${n?' new':''}"><i style="background:${cover
 function render(){
   const p=G.ps[G.turn],r=p.rec.map(byId).filter(Boolean),s=byId(G.cur),rev=G.phase==='reveal',solo=G.mode==='solo';
   save('backspin.game',G);
-  $('who').textContent=solo?`${r.length} record${r.length>1?'s':''}`:p.n;
-  $('stat').textContent=(solo?`${3-p.miss} ${3-p.miss===1?'life':'lives'}`:`${r.length} of ${G.target}`);
+  $('who').textContent=solo?L('recs',r.length):p.n;
+  $('stat').textContent=solo?L('lives',3-p.miss):L('of',r.length,G.target);
   $('deck').classList.toggle('open',rev);$('res').hidden=!rev;say();
-  if(rev){$('deck').classList.remove('spin');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${G.ok?'You keep it':'Wrong spot'}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
+  if(rev){$('deck').classList.remove('spin');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${L(G.ok?'keep':'wrong')}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
   $('crate').innerHTML=r.map((x,k)=>(rev?'':gap(r,k))+sleeve(x,rev&&x.id===G.cur)).join('')+(rev?'':gap(r,r.length));
   for(const b of $('crate').querySelectorAll('.gap'))b.onclick=()=>{slot=+b.dataset.k;render()};
   const f=$('crate').querySelector('[aria-pressed=true],.new');if(f)f.scrollIntoView({inline:'center',block:'nearest'});
   const last=solo?p.miss>=3:G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target);
-  $('bar').innerHTML=rev?`<button class="go" id="nx">${last?'See the result':solo?'Next song':'Next: '+esc(G.ps[(G.turn+1)%G.ps.length].n)}</button>`
-    :`<button class="go" id="drop" ${slot===null?'disabled':''}>${slot===null?'Pick a gap':'Drop it '+where(r,slot)}</button>`;
+  $('bar').innerHTML=rev?`<button class="go" id="nx">${last?L('result'):solo?L('nextSong'):esc(L('nextP',G.ps[(G.turn+1)%G.ps.length].n))}</button>`
+    :`<button class="go" id="drop" ${slot===null?'disabled':''}>${slot===null?L('pick'):L('drop',where(r,slot))}</button>`;
   if(rev)$('nx').onclick=()=>{if(last)return over();if(!solo)G.turn=(G.turn+1)%G.ps.length;next()};
   else $('drop').onclick=()=>end(fits(r,slot,s.y));
 }
@@ -270,9 +291,9 @@ function end(ok){
 function over(){
   const ps=[...G.ps].sort((a,b)=>b.rec.length-a.rec.length),top=ps[0].rec.length,w=ps.filter(p=>p.rec.length===top),solo=G.mode==='solo';
   let h;
-  if(solo){const best=load('backspin.best',0),nb=top>best;if(nb)save('backspin.best',top);h=`<h1>${top} record${top>1?'s':''}</h1><ol><li><span>${nb?'New best':'Your best'}</span><span>${Math.max(best,top)}</span></li></ol>`}
-  else h=`<h1>${esc(w.map(p=>p.n).join(' and '))} ${w.length>1?'win':'wins'}</h1><ol>${ps.map(p=>`<li><span>${esc(p.n)}</span><span>${p.rec.length}</span></li>`).join('')}</ol>`;
-  $('over').innerHTML=h+'<button class="go" id="again">Play again</button><button id="menu" style="width:100%;margin-top:8px">Change settings</button>';
+  if(solo){const best=load('backspin.best',0),nb=top>best;if(nb)save('backspin.best',top);h=`<h1>${L('recs',top)}</h1><ol><li><span>${L(nb?'newBest':'best')}</span><span>${Math.max(best,top)}</span></li></ol>`}
+  else h=`<h1>${esc(L('win',w.map(p=>p.n)))}</h1><ol>${ps.map(p=>`<li><span>${esc(p.n)}</span><span>${p.rec.length}</span></li>`).join('')}</ol>`;
+  $('over').innerHTML=h+`<button class="go" id="again">${L('again')}</button><button id="menu" style="width:100%;margin-top:8px">${L('menu')}</button>`;
   G=null;save('backspin.game',null);stop();show('over');
   $('again').onclick=start;$('menu').onclick=()=>{setup();show('setup')};
 }
@@ -285,7 +306,7 @@ $('again2').onclick=()=>{onSong=null;play();say()};
 $('skip').onclick=next;
 if(G&&G.phase!=='reveal')G.phase='guess';
 if(G&&(!G.ps||!byId(G.cur)||G.ps.some(p=>p.rec.some(i=>!byId(i)))))G=null;
-setup();
+words();setup();
 }
 </script>
 </body>

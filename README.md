@@ -4,6 +4,7 @@ A music timeline party game for your phone. Hear a clip, then drop the record wh
 
 - **Songs:** half Greek (1930 to now), half international (1954 to now)
 - **Difficulty:** limits play to the top N songs, ranked by Deezer popularity inside each half, with a few manual fixes
+- **Language:** English or Greek, with the EN/ΕΛ switch on the first screen
 - **Audio:** Spotify's own embedded player. Logged out, it plays 30-second previews
 - **Your own songs:** open "Add your own songs" and paste a Spotify link and a year per line. They stay on that phone
 
