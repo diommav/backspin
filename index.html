@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--hot:#f4552f;--ink:#241023;--cream:#fff3dc;--mint:#9fe3c5;--blue:#2438d6;--plum:#3d1c3b}
 *{box-sizing:border-box;min-width:0}
@@ -88,8 +88,8 @@ details p{margin:0 0 10px}
 .gap[aria-pressed=true]{width:98px;border-style:solid;background:var(--ink);color:var(--mint);font:400 44px Shrikhand,Georgia,serif}
 .gap.x{opacity:.45;border-style:dotted}
 .bar{padding:0 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{padding:8px 6px}
-.mint{background:var(--mint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{padding:8px 6px}#fix{width:100%;max-width:330px}#out{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:800;text-decoration:none}
+.mint{background:var(--mint);color:var(--ink)}
 @media (max-height:700px){.top{padding:6px 16px 4px}.deck{min-height:0;padding:10px;gap:4px;border-radius:20px}.plat{width:min(60vw,33dvh)}.res .big{font-size:52px}.res b{font-size:18px}.slv,.gap{height:98px}.slv i{height:48px;font-size:23px}.slv p{-webkit-line-clamp:2}.crate{padding:10px 16px}.bar{gap:6px}.go{min-height:50px}#widen{min-height:36px}}
 #over{padding:40px 18px}#over h1{font:800 42px/1.1 Commissioner,system-ui,sans-serif;margin-bottom:18px;overflow-wrap:anywhere}
 #over ol{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
@@ -154,15 +154,17 @@ details p{margin:0 0 10px}
     </div>
     <p id="say" role="status"></p>
     <button class="link" id="widen">Can't see a play button?</button>
+    <div id="fix" class="two" hidden><button class="mint" id="again2">Reload player</button><a id="out" target="_blank" rel="noopener">Open in Spotify</a></div>
   </div>
   <div class="crate" id="crate"></div>
   <div class="bar" id="bar"></div>
 </section>
 <section id="over" hidden></section>
 </main>
-<script src="songs.js"></script>
+<script src="songs.js?v=2"></script>
 <script>
-{
+if(!window.SONGS){document.getElementById('setup').innerHTML='<h1 style="font-size:42px;padding:60px 0 12px">Backspin</h1><p>The song list didn\'t load. Check your connection, then try again.</p><button class="go" onclick="location.reload()">Try again</button>'}
+else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ALL=window.SONGS.map(([id,y,t,a,g])=>({id,y,t,a,g}));
@@ -220,14 +222,25 @@ function start(){
   next();
 }
 function next(){slot=null;G.cur=draw();G.phase='guess';G.bad=null;G.named=false;G.ok=null;play();show('game');render()}
-let onSong=null;
+let onSong=null,ready=false,stuck=false,timer;
 function play(){
-  if(onSong===G.cur)return;onSong=G.cur;$('deck').classList.remove('spin');
+  if(onSong===G.cur)return;onSong=G.cur;ready=stuck=false;$('deck').classList.remove('spin');
   const u=`https://open.spotify.com/embed/track/${G.cur}?utm_source=generator&theme=0`;
+  $('out').href='https://open.spotify.com/track/'+G.cur;
+  clearTimeout(timer);timer=setTimeout(()=>{stuck=!ready;say()},10000);
   try{$('sp').contentWindow.location.replace(u)}catch{$('sp').src=u}
 }
-/* a tap on Spotify's own button moves focus into its frame: use that to start and stop the platter */
-addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===$('sp')&&G&&G.phase!=='reveal'){$('deck').classList.toggle('spin');$('sp').blur();window.focus()}},0));
+/* Spotify's embed reports when it is ready and whether it is playing */
+addEventListener('message',e=>{
+  if(e.source!==$('sp').contentWindow||e.origin!=='https://open.spotify.com'||!G)return;
+  if(e.data?.type==='ready'){ready=true;stuck=false;say()}
+  if(e.data?.type==='playback_update')$('deck').classList.toggle('spin',G.phase!=='reveal'&&!e.data.payload?.isPaused);
+});
+function say(){
+  if(!G)return;const rev=G.phase==='reveal';
+  $('say').textContent=rev?'':G.phase==='miss'?'Not there. Spin it back for another go?':stuck?"Spotify's player isn't loading. An ad blocker or private DNS can cause this. Spotify's page shows the title.":!ready?'Loading the clip…':G.bad!==null?'Second try. Pick a different gap.':'Tap play, then pick the gap where it fits.';
+  $('fix').hidden=rev||!stuck;$('widen').hidden=rev||stuck||!ready;
+}
 
 const fits=(r,k,y)=>(k===0||r[k-1].y<=y)&&(k===r.length||y<=r[k].y);
 const where=(r,k)=>k===0?`before ${r[0].y}`:k===r.length?`after ${r[k-1].y}`:r[k-1].y===r[k].y?`in ${r[k].y}`:`between ${r[k-1].y} and ${r[k].y}`;
@@ -241,9 +254,8 @@ function render(){
   save('backspin.game',G);
   $('who').textContent=solo?`${r.length} record${r.length>1?'s':''}`:p.n;
   $('stat').textContent=(solo?`${3-p.miss} ${3-p.miss===1?'life':'lives'}`:`${r.length} of ${G.target}`)+` · ${p.spins} spin${p.spins===1?'':'s'}`;
-  $('deck').classList.toggle('open',rev);$('res').hidden=!rev;$('widen').hidden=rev;
+  $('deck').classList.toggle('open',rev);$('res').hidden=!rev;say();
   if(rev){$('deck').classList.remove('spin','wide');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${G.ok?'You keep it':'Wrong spot'}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
-  $('say').textContent=rev?'':G.phase==='miss'?'Not there. Spin it back for another go?':G.bad!==null?'Second try. Pick a different gap.':'Tap play, then pick the gap where it fits.';
   $('crate').innerHTML=r.map((x,k)=>(rev?'':gap(r,k))+sleeve(x,rev&&x.id===G.cur)).join('')+(rev?'':gap(r,r.length));
   for(const b of $('crate').querySelectorAll('.gap'))b.onclick=()=>{slot=+b.dataset.k;render()};
   const f=$('crate').querySelector('[aria-pressed=true],.new');if(f)f.scrollIntoView({inline:'center',block:'nearest'});
@@ -276,11 +288,12 @@ function over(){
   G=null;save('backspin.game',null);stop();show('over');
   $('again').onclick=start;$('menu').onclick=()=>{setup();show('setup')};
 }
-function stop(){onSong=null;try{$('sp').contentWindow.location.replace('about:blank')}catch{}}
+function stop(){onSong=null;clearTimeout(timer);try{$('sp').contentWindow.location.replace('about:blank')}catch{}}
 function show(id){for(const s of['setup','game','over'])$(s).hidden=s!==id;scrollTo(0,0)}
 $('start').onclick=start;
 $('resume').onclick=()=>{slot=null;play();show('game');render()};
 $('quit').onclick=()=>{stop();setup();show('setup')};
+$('again2').onclick=()=>{onSong=null;play();say()};
 $('widen').onclick=()=>$('deck').classList.toggle('wide');
 if(G&&(!G.ps||!byId(G.cur)||G.ps.some(p=>p.rec.some(i=>!byId(i)))))G=null;
 setup();
