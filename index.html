@@ -67,8 +67,6 @@ details p{margin:0 0 10px}
 .spin .arm{transform:none}
 .peep{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px;border-radius:50%;overflow:hidden;background:#1f1f1f}
 .peep iframe{border:0;position:absolute;width:500px;height:352px;left:0;top:0;transform-origin:0 0;transform:translate(-625px,-406px) scale(1.5);color-scheme:normal}
-.wide .peep{width:190px;height:100px;margin:-50px -95px;border-radius:16px}
-.wide .peep iframe{transform:translate(-310px,-254px)}
 .open .plat{width:100%;aspect-ratio:auto;height:152px}.open .plat svg{display:none}
 .open .peep{inset:0;width:100%;height:152px;margin:0;border-radius:14px}
 .open .peep iframe{width:100%;height:152px;transform:none}
@@ -86,11 +84,10 @@ details p{margin:0 0 10px}
 .slv.new{outline:4px solid var(--mint)}
 .gap{flex:none;width:44px;height:116px;border:2px dashed var(--ink);background:#0000;border-radius:10px;padding:0;font-size:24px}
 .gap[aria-pressed=true]{width:98px;border-style:solid;background:var(--ink);color:var(--mint);font:400 44px Shrikhand,Georgia,serif}
-.gap.x{opacity:.45;border-style:dotted}
 .bar{padding:0 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{padding:8px 6px}#fix{width:100%;max-width:330px}#out{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:800;text-decoration:none}
 .mint{background:var(--mint);color:var(--ink)}
-@media (max-height:700px){.top{padding:6px 16px 4px}.deck{min-height:0;padding:10px;gap:4px;border-radius:20px}.plat{width:min(60vw,33dvh)}.res .big{font-size:52px}.res b{font-size:18px}.slv,.gap{height:98px}.slv i{height:48px;font-size:23px}.slv p{-webkit-line-clamp:2}.crate{padding:10px 16px}.bar{gap:6px}.go{min-height:50px}#widen{min-height:36px}}
+@media (max-height:700px){.top{padding:6px 16px 4px}.deck{min-height:0;padding:10px;gap:4px;border-radius:20px}.plat{width:min(60vw,33dvh)}.res .big{font-size:52px}.res b{font-size:18px}.slv,.gap{height:98px}.slv i{height:48px;font-size:23px}.slv p{-webkit-line-clamp:2}.crate{padding:10px 16px}.bar{gap:6px}.go{min-height:50px}#skip{min-height:36px}}
 #over{padding:40px 18px}#over h1{font:800 42px/1.1 Commissioner,system-ui,sans-serif;margin-bottom:18px;overflow-wrap:anywhere}
 #over ol{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
 #over li{display:flex;justify-content:space-between;background:var(--cream);border-radius:14px;padding:14px 16px;font-weight:800}
@@ -131,8 +128,7 @@ details p{margin:0 0 10px}
   <details><summary>How to play</summary><ol>
     <li>Tap play on the record. You get a 30-second Spotify clip.</li>
     <li>Tap the gap in your crate where the song's year fits, then drop it.</li>
-    <li>Right spot: you keep the record. Wrong: it's gone, unless you pay 1 spin to backspin and try once more.</li>
-    <li>Say the title and artist out loud before the reveal and earn 1 spin.</li>
+    <li>Right spot: you keep the record. Wrong spot: it's gone.</li>
     <li>Solo: three misses and it's over. Party: first to fill the crate wins, once the round is finished.</li>
     <li>Years are when the song first came out, not the remaster.</li></ol></details>
   <details><summary>Add your own songs</summary>
@@ -153,7 +149,7 @@ details p{margin:0 0 10px}
       <div class="peep"><iframe id="sp" title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
     </div>
     <p id="say" role="status"></p>
-    <button class="link" id="widen">Can't see a play button?</button>
+    <button class="link" id="skip">Clip won't play? Skip it</button>
     <div id="fix" class="two" hidden><button class="mint" id="again2">Reload player</button><a id="out" target="_blank" rel="noopener">Open in Spotify</a></div>
   </div>
   <div class="crate" id="crate"></div>
@@ -217,11 +213,11 @@ function draw(){
   const s=c[Math.random()*c.length|0];G.used.push(s.id);save('backspin.used',G.used.slice(-300));return s.id;
 }
 function start(){
-  G={mode:O.mode,n:O.n,mix:O.mix,target:O.target,turn:0,used:load('backspin.used',[]),bag:[],ps:(O.mode==='solo'?['Solo']:O.names.map((n,i)=>n.trim()||`Player ${i+1}`)).map(n=>({n,rec:[],spins:2,miss:0}))};
+  G={mode:O.mode,n:O.n,mix:O.mix,target:O.target,turn:0,used:load('backspin.used',[]),bag:[],ps:(O.mode==='solo'?['Solo']:O.names.map((n,i)=>n.trim()||`Player ${i+1}`)).map(n=>({n,rec:[],miss:0}))};
   for(const p of G.ps)p.rec.push(draw());
   next();
 }
-function next(){slot=null;G.cur=draw();G.phase='guess';G.bad=null;G.named=false;G.ok=null;play();show('game');render()}
+function next(){slot=null;G.cur=draw();G.phase='guess';G.ok=null;play();show('game');render()}
 let onSong=null,ready=false,stuck=false,timer;
 function play(){
   if(onSong===G.cur)return;onSong=G.cur;ready=stuck=false;$('deck').classList.remove('spin');
@@ -238,8 +234,8 @@ addEventListener('message',e=>{
 });
 function say(){
   if(!G)return;const rev=G.phase==='reveal';
-  $('say').textContent=rev?'':G.phase==='miss'?'Not there. Spin it back for another go?':stuck?"Spotify's player isn't loading. An ad blocker or private DNS can cause this. Spotify's page shows the title.":!ready?'Loading the clip…':G.bad!==null?'Second try. Pick a different gap.':'Tap play, then pick the gap where it fits.';
-  $('fix').hidden=rev||!stuck;$('widen').hidden=rev||stuck||!ready;
+  $('say').textContent=rev?'':stuck?"Spotify's player isn't loading. An ad blocker or private DNS can cause this. Spotify's page shows the title.":!ready?'Loading the clip…':'Tap play, then pick the gap where it fits.';
+  $('fix').hidden=rev||!stuck;$('skip').hidden=rev;
 }
 
 const fits=(r,k,y)=>(k===0||r[k-1].y<=y)&&(k===r.length||y<=r[k].y);
@@ -253,27 +249,19 @@ function render(){
   const p=G.ps[G.turn],r=p.rec.map(byId).filter(Boolean),s=byId(G.cur),rev=G.phase==='reveal',solo=G.mode==='solo';
   save('backspin.game',G);
   $('who').textContent=solo?`${r.length} record${r.length>1?'s':''}`:p.n;
-  $('stat').textContent=(solo?`${3-p.miss} ${3-p.miss===1?'life':'lives'}`:`${r.length} of ${G.target}`)+` · ${p.spins} spin${p.spins===1?'':'s'}`;
+  $('stat').textContent=(solo?`${3-p.miss} ${3-p.miss===1?'life':'lives'}`:`${r.length} of ${G.target}`);
   $('deck').classList.toggle('open',rev);$('res').hidden=!rev;say();
-  if(rev){$('deck').classList.remove('spin','wide');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${G.ok?'You keep it':'Wrong spot'}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
+  if(rev){$('deck').classList.remove('spin');$('res').innerHTML=`<span class="tag${G.ok?'':' no'}">${G.ok?'You keep it':'Wrong spot'}</span><div class="big">${s.y}</div><b>${esc(s.t)}</b>${esc(s.a)}`}
   $('crate').innerHTML=r.map((x,k)=>(rev?'':gap(r,k))+sleeve(x,rev&&x.id===G.cur)).join('')+(rev?'':gap(r,r.length));
   for(const b of $('crate').querySelectorAll('.gap'))b.onclick=()=>{slot=+b.dataset.k;render()};
   const f=$('crate').querySelector('[aria-pressed=true],.new');if(f)f.scrollIntoView({inline:'center',block:'nearest'});
-  let h='';
-  if(G.phase==='guess')h=`<button class="go" id="drop" ${slot===null?'disabled':''}>${slot===null?'Pick a gap':'Drop it '+where(r,slot)}</button><button id="skip" ${p.spins?'':'disabled'}>Skip this song (1 spin)</button>`;
-  if(G.phase==='miss')h=`<div class="two"><button class="mint" id="back">Backspin (1 spin)</button><button id="give">Reveal it</button></div>`;
-  if(rev){const last=solo?p.miss>=3:G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target);
-    h=`<button class="mint" id="named" ${G.named||p.spins>=5?'disabled':''}>${G.named?'Spin added':p.spins>=5?'Spins are full (5)':'I named the song (+1 spin)'}</button><button class="go" id="nx">${last?'See the result':solo?'Next song':'Next: '+esc(G.ps[(G.turn+1)%G.ps.length].n)}</button>`}
-  $('bar').innerHTML=h;
-  const on=(i,f)=>{if($(i))$(i).onclick=f};
-  on('drop',()=>{if(fits(r,slot,s.y))end(true);else if(p.spins>0&&G.bad===null){G.phase='miss';G.bad=slot;slot=null;render()}else end(false)});
-  on('skip',()=>{p.spins--;next()});
-  on('back',()=>{p.spins--;G.phase='guess';render()});
-  on('give',()=>end(false));
-  on('named',()=>{G.named=true;p.spins++;render()});
-  on('nx',()=>{if(solo){if(p.miss>=3)return over()}else{if(G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target))return over();G.turn=(G.turn+1)%G.ps.length}next()});
+  const last=solo?p.miss>=3:G.turn===G.ps.length-1&&G.ps.some(q=>q.rec.length>=G.target);
+  $('bar').innerHTML=rev?`<button class="go" id="nx">${last?'See the result':solo?'Next song':'Next: '+esc(G.ps[(G.turn+1)%G.ps.length].n)}</button>`
+    :`<button class="go" id="drop" ${slot===null?'disabled':''}>${slot===null?'Pick a gap':'Drop it '+where(r,slot)}</button>`;
+  if(rev)$('nx').onclick=()=>{if(last)return over();if(!solo)G.turn=(G.turn+1)%G.ps.length;next()};
+  else $('drop').onclick=()=>end(fits(r,slot,s.y));
 }
-const gap=(r,k)=>`<button class="gap${G.bad===k?' x':''}" data-k="${k}" aria-pressed="${slot===k}" aria-label="${where(r,k)}" ${G.bad===k||G.phase==='miss'?'disabled':''}>${slot===k?'?':'+'}</button>`;
+const gap=(r,k)=>`<button class="gap" data-k="${k}" aria-pressed="${slot===k}" aria-label="${where(r,k)}">${slot===k?'?':'+'}</button>`;
 function end(ok){
   const p=G.ps[G.turn];G.ok=ok;G.phase='reveal';
   if(ok){p.rec.push(G.cur);p.rec.sort((a,b)=>byId(a).y-byId(b).y)}else p.miss++;
@@ -294,7 +282,8 @@ $('start').onclick=start;
 $('resume').onclick=()=>{slot=null;play();show('game');render()};
 $('quit').onclick=()=>{stop();setup();show('setup')};
 $('again2').onclick=()=>{onSong=null;play();say()};
-$('widen').onclick=()=>$('deck').classList.toggle('wide');
+$('skip').onclick=next;
+if(G&&G.phase!=='reveal')G.phase='guess';
 if(G&&(!G.ps||!byId(G.cur)||G.ps.some(p=>p.rec.some(i=>!byId(i)))))G=null;
 setup();
 }
